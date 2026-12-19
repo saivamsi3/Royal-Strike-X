@@ -1,0 +1,303 @@
+<header
+  class="fixed top-0 left-0 right-0 z-[100] border-b transition-all duration-300"
+  [class.bg-[#171717]]="isScrolled() || menuOpen()"
+  [class.border-[#262626]]="isScrolled() || menuOpen()"
+  [class.shadow-xl]="isScrolled() || menuOpen()"
+  [class.shadow-black/50]="isScrolled() || menuOpen()"
+  [class.bg-transparent]="!isScrolled() && !menuOpen()"
+  [class.border-white/10]="!isScrolled() && !menuOpen()"
+>
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <!-- Left: Brand Logo & Tagline -->
+    <a
+      routerLink="/"
+      class="group flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02] outline-none focus:outline-none focus-visible:outline-none focus:ring-0 active:outline-none"
+      (click)="closeMenu()"
+    >
+      <div class="relative flex h-10 w-10 items-center justify-center transition-transform group-hover:scale-105 outline-none border-none">
+        <img
+          src="images/ui/logo-crown.png"
+          alt="ROYAL STRIKE-X"
+          class="h-full w-full object-contain outline-none border-none select-none"
+          onerror="this.src='logo.png'"
+        />
+      </div>
+      <div class="flex flex-col">
+        <span class="font-heading text-xl font-black uppercase tracking-wider text-white">
+          ROYAL STRIKE<span class="text-[#A31C18]">-X</span>
+        </span>
+        <span class="text-[9px] font-bold uppercase tracking-widest text-[#A3A3A3]">
+          BOOK YOUR TURF. PLAY YOUR GAME.
+        </span>
+      </div>
+    </a>
+
+    <!-- Center: Desktop Navigation Links (exact mockup structure) -->
+    <nav class="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+      <!-- Home Link with Active Indicator -->
+      <a
+        routerLink="/"
+        routerLinkActive="text-white border-b-2 border-[#A31C18]"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="relative py-1 font-heading text-sm font-semibold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:text-white"
+      >
+        Home
+      </a>
+
+      <!-- Turf Booking with Chevron -->
+      <a
+        routerLink="/turfs"
+        routerLinkActive="text-white border-b-2 border-[#A31C18]"
+        class="group inline-flex items-center gap-1.5 py-1 font-heading text-sm font-semibold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:text-white"
+      >
+        <span>Turf Booking</span>
+        <svg class="h-3.5 w-3.5 text-[#A3A3A3] transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-white" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+        </svg>
+      </a>
+
+      <!-- Sports Store with Chevron -->
+      <a
+        routerLink="/store"
+        routerLinkActive="text-white border-b-2 border-[#A31C18]"
+        class="group inline-flex items-center gap-1.5 py-1 font-heading text-sm font-semibold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:text-white"
+      >
+        <span>Sports Store</span>
+        <svg class="h-3.5 w-3.5 text-[#A3A3A3] transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-white" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+        </svg>
+      </a>
+
+      <!-- My Bookings -->
+      <a
+        routerLink="/account/bookings"
+        routerLinkActive="text-white border-b-2 border-[#A31C18]"
+        class="py-1 font-heading text-sm font-semibold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:text-white"
+      >
+        My Bookings
+      </a>
+
+      <!-- My Orders -->
+      <a
+        routerLink="/account/orders"
+        routerLinkActive="text-white border-b-2 border-[#A31C18]"
+        class="py-1 font-heading text-sm font-semibold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:text-white"
+      >
+        My Orders
+      </a>
+
+      <!-- Profile -->
+      <a
+        routerLink="/account/profile"
+        routerLinkActive="text-white border-b-2 border-[#A31C18]"
+        class="py-1 font-heading text-sm font-semibold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:text-white"
+      >
+        Profile
+      </a>
+    </nav>
+
+    <!-- Right: Search, Cart Icon with Badge & Login / Account -->
+    <div class="hidden items-center gap-5 md:flex">
+      <!-- Search Toggle Button -->
+      <div class="relative">
+        <button
+          type="button"
+          (click)="toggleSearch()"
+          class="flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:text-[#A31C18]"
+          title="Search Turfs & Store"
+          aria-label="Search"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
+
+        @if (searchOpen()) {
+          <div class="absolute right-0 top-12 z-50 flex w-72 items-center rounded-xl border border-[#303030] bg-[#202020] p-1.5 shadow-2xl">
+            <input
+              type="text"
+              [(ngModel)]="searchQuery"
+              (keyup.enter)="executeSearch()"
+              placeholder="Search turfs, gear..."
+              class="w-full bg-transparent px-3 py-1.5 text-xs text-white placeholder:text-[#A3A3A3] focus:outline-none"
+              autofocus
+            />
+            <button
+              type="button"
+              (click)="executeSearch()"
+              class="rounded-lg bg-[#A31C18] px-3 py-1.5 font-heading text-xs font-bold uppercase text-white hover:bg-[#b8231e]"
+            >
+              Go
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Shopping Cart with Badge Count -->
+      <a
+        routerLink="/cart"
+        class="relative flex h-9 w-9 items-center justify-center text-white transition-colors hover:text-[#A31C18]"
+        title="View Cart"
+        aria-label="Shopping Cart"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span
+          class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#A31C18] px-1 text-[10px] font-bold text-white shadow-sm shadow-[#A31C18]/60"
+        >
+          {{ cartCount() > 99 ? '99+' : cartCount() }}
+        </span>
+      </a>
+
+      <!-- Authentication Action: Red Login Button or Account Dropdown -->
+      @if (isAuthenticated()) {
+        @if (currentUser()?.role === 'admin') {
+          <a
+            routerLink="/admin"
+            class="rounded-full border border-[#A31C18]/50 bg-[#A31C18]/20 px-3 py-1.5 font-heading text-xs font-bold uppercase tracking-wider text-[#A31C18] transition-all hover:bg-[#A31C18] hover:text-white"
+          >
+            Admin
+          </a>
+        }
+
+        <a
+          routerLink="/account"
+          class="flex items-center gap-2 rounded-full border border-[#303030] bg-[#202020] py-1 pl-1.5 pr-3 text-xs font-bold text-white transition-colors hover:border-[#A31C18]"
+        >
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#A31C18] text-[11px] font-bold text-white">
+            {{ currentUser()?.name?.charAt(0)?.toUpperCase() ?? 'U' }}
+          </span>
+          <span class="max-w-[90px] truncate text-xs">{{ currentUser()?.name }}</span>
+        </a>
+
+        <button
+          type="button"
+          (click)="logout()"
+          class="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:text-[#A31C18]"
+          title="Sign out"
+        >
+          Logout
+        </button>
+      } @else {
+        <!-- Mockup: Red Solid Pill Login Button -->
+        <a
+          routerLink="/auth/login"
+          class="inline-flex items-center justify-center rounded-full bg-[#A31C18] px-5 py-1.5 font-heading text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-[#A31C18]/30 transition-all hover:bg-[#b8231e] hover:shadow-[#A31C18]/50"
+        >
+          Login
+        </a>
+      }
+    </div>
+
+    <!-- Mobile Hamburger Button -->
+    <div class="flex items-center gap-3 md:hidden">
+      <a
+        routerLink="/cart"
+        class="relative flex h-9 w-9 items-center justify-center text-white"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#A31C18] px-1 text-[10px] font-bold text-white">
+          {{ cartCount() }}
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#303030] bg-[#202020] text-white transition-colors hover:border-[#A31C18]"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Toggle navigation menu"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          @if (menuOpen()) {
+            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+          } @else {
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          }
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  @if (menuOpen()) {
+    <nav class="border-t border-[#303030] bg-[#171717] px-5 py-6 md:hidden" aria-label="Mobile navigation">
+      <div class="flex flex-col gap-3">
+        <a
+          routerLink="/"
+          (click)="closeMenu()"
+          class="rounded-xl border border-[#303030] bg-[#202020] px-4 py-3 font-heading text-sm font-semibold uppercase tracking-wider text-white"
+        >
+          Home
+        </a>
+        <a
+          routerLink="/turfs"
+          (click)="closeMenu()"
+          class="rounded-xl border border-[#303030] bg-[#202020] px-4 py-3 font-heading text-sm font-semibold uppercase tracking-wider text-white"
+        >
+          Turf Booking
+        </a>
+        <a
+          routerLink="/store"
+          (click)="closeMenu()"
+          class="rounded-xl border border-[#303030] bg-[#202020] px-4 py-3 font-heading text-sm font-semibold uppercase tracking-wider text-white"
+        >
+          Sports Store
+        </a>
+        <a
+          routerLink="/account/bookings"
+          (click)="closeMenu()"
+          class="rounded-xl border border-[#303030] bg-[#202020] px-4 py-3 font-heading text-sm font-semibold uppercase tracking-wider text-white"
+        >
+          My Bookings
+        </a>
+        <a
+          routerLink="/account/orders"
+          (click)="closeMenu()"
+          class="rounded-xl border border-[#303030] bg-[#202020] px-4 py-3 font-heading text-sm font-semibold uppercase tracking-wider text-white"
+        >
+          My Orders
+        </a>
+        <a
+          routerLink="/account/profile"
+          (click)="closeMenu()"
+          class="rounded-xl border border-[#303030] bg-[#202020] px-4 py-3 font-heading text-sm font-semibold uppercase tracking-wider text-white"
+        >
+          Profile
+        </a>
+
+        <div class="mt-4 border-t border-[#303030] pt-4">
+          @if (isAuthenticated()) {
+            <div class="mb-3 flex items-center gap-3">
+              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#A31C18] text-xs font-bold text-white">
+                {{ currentUser()?.name?.charAt(0)?.toUpperCase() ?? 'U' }}
+              </span>
+              <div>
+                <p class="text-sm font-bold text-white">{{ currentUser()?.name }}</p>
+                <p class="text-xs text-[#A3A3A3]">{{ currentUser()?.email }}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="w-full rounded-xl border border-[#A31C18] bg-[#A31C18]/10 py-2.5 font-heading text-xs font-bold uppercase tracking-wider text-[#A31C18]"
+              (click)="logout()"
+            >
+              Log out
+            </button>
+          } @else {
+            <a
+              routerLink="/auth/login"
+              (click)="closeMenu()"
+              class="block w-full rounded-xl bg-[#A31C18] py-3 text-center font-heading text-sm font-bold uppercase tracking-wider text-white"
+            >
+              Login
+            </a>
+          }
+        </div>
+      </div>
+    </nav>
+  }
+</header>

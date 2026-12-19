@@ -1,0 +1,46 @@
+<aside [class]="asideClass()" aria-label="Admin navigation" class="border-r border-[#303030] bg-[#06110C]">
+  <div class="border-b border-[#303030] p-5">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center outline-none border-none">
+        <img src="logo.png" alt="" class="h-full w-full object-contain outline-none border-none" aria-hidden="true" />
+      </div>
+      <div>
+        <p class="font-heading text-lg font-extrabold uppercase tracking-wider text-white">
+          ROYAL STRIKE<span class="text-[#A31C18]">-X</span>
+        </p>
+        <span class="inline-block rounded bg-[#A31C18]/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#A31C18]">
+          Admin Arena
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="p-4">
+    <ul class="space-y-1.5">
+      @for (item of items; track item.link) {
+        <li>
+          <a
+            [routerLink]="item.link"
+            routerLinkActive="!bg-[#A31C18] !text-white shadow-md shadow-[#A31C18]/25 font-bold"
+            [routerLinkActiveOptions]="{ exact: item.link === '/admin' }"
+            class="flex items-center gap-3 rounded-xl px-4 py-2.5 font-heading text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] transition-all hover:bg-[#202020] hover:text-white"
+          >
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    <div class="mt-8 border-t border-[#303030] pt-4">
+      <a
+        routerLink="/"
+        class="flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:text-white"
+      >
+        <svg class="h-4 w-4 text-[#A31C18]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span>Back to Store</span>
+      </a>
+    </div>
+  </nav>
+</aside>

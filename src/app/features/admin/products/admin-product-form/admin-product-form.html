@@ -1,0 +1,176 @@
+<section class="space-y-8">
+  <div>
+    <nav class="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]" aria-label="Breadcrumb">
+      <a routerLink="/admin/products" class="hover:text-white transition-colors">Products</a>
+      <span class="mx-2 text-[#303030]">/</span>
+      <span class="text-white">{{ heading() }}</span>
+    </nav>
+    <h1 class="mt-2 font-heading text-3xl font-extrabold uppercase tracking-tight text-white">{{ heading() }}</h1>
+  </div>
+
+  @if (mode() === 'edit' && loading()) {
+    <app-loading label="Loading product specifications…" class="flex justify-center py-12" />
+  } @else if (mode() === 'edit' && loadError()) {
+    <app-card>
+      <p class="text-sm text-[#A31C18]">{{ loadError() }}</p>
+      <a routerLink="/admin/products" class="mt-3 inline-block font-heading text-xs font-bold uppercase tracking-wider text-white">
+        &larr; Back to products
+      </a>
+    </app-card>
+  } @else {
+    @if (formErrors().length > 0) {
+      <div class="rounded-2xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-5 py-3.5 text-xs font-medium text-[#A31C18]" role="alert">
+        <p class="font-semibold">{{ formErrors()[0] }}</p>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="grid gap-8 lg:grid-cols-3">
+      <div class="space-y-6 lg:col-span-2">
+        <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl space-y-5">
+          <app-form-field label="Category" forId="product-category">
+            <select
+              id="product-category"
+              formControlName="categoryId"
+              class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white focus:border-[#A31C18] focus:outline-none"
+            >
+              <option value="">Select a category…</option>
+              @for (category of categories(); track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </app-form-field>
+
+          <app-form-field label="Product Name" forId="product-name" [error]="nameError()">
+            <input
+              id="product-name"
+              type="text"
+              formControlName="name"
+              placeholder="e.g. SS Ton English Willow Bat"
+              class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+            />
+          </app-form-field>
+
+          <app-form-field label="Brand" forId="product-brand">
+            <input
+              id="product-brand"
+              type="text"
+              formControlName="brand"
+              placeholder="e.g. SG, SS, MRF, Kookaburra"
+              class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+            />
+          </app-form-field>
+
+          <app-form-field label="Description" forId="product-description">
+            <textarea
+              id="product-description"
+              formControlName="description"
+              rows="4"
+              placeholder="Detailed description, willow grade, weight, match profile…"
+              class="w-full rounded-xl border border-[#303030] bg-[#171717] px-4 py-3 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+            ></textarea>
+          </app-form-field>
+        </div>
+
+        @if (mode() === 'edit') {
+          <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl">
+            <h2 class="font-heading text-lg font-bold uppercase tracking-wide text-white">Product Images</h2>
+            <p class="mt-1 text-xs text-[#A3A3A3]">
+              Upload JPEG, PNG or WebP up to 5 MB. First photo becomes the product catalog thumbnail.
+            </p>
+
+            @if (imageError()) {
+              <p class="mt-3 text-xs font-medium text-[#A31C18]" role="alert">{{ imageError() }}</p>
+            }
+
+            @if (images().length > 0) {
+              <ul class="mt-5 grid gap-4 sm:grid-cols-3">
+                @for (image of images(); track image.id) {
+                  <li class="overflow-hidden rounded-2xl border border-[#303030] bg-[#171717] p-2">
+                    <img [src]="image.url" [alt]="image.altText ?? 'Product image'" class="h-28 w-full object-contain" />
+                    <div class="flex items-center justify-between pt-2 border-t border-[#303030] mt-2">
+                      <span class="text-[10px] font-bold uppercase text-[#A3A3A3]">
+                        {{ image.isPrimary ? 'Primary' : 'Photo' }}
+                      </span>
+                      <button
+                        type="button"
+                        (click)="deleteImage(image)"
+                        [disabled]="deletingImageId() === image.id"
+                        class="text-xs font-bold uppercase text-[#A31C18] hover:underline disabled:opacity-50"
+                      >
+                        {{ deletingImageId() === image.id ? 'Deleting…' : 'Delete' }}
+                      </button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="mt-4 text-xs text-[#A3A3A3]">No photos uploaded yet.</p>
+            }
+
+            <div class="mt-5">
+              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#303030] bg-[#171717] px-5 py-2.5 font-heading text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#A31C18] hover:text-[#A31C18]">
+                {{ uploadImageName() ? 'Uploading ' + uploadImageName() + '…' : '+ Upload Image' }}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="sr-only"
+                  (change)="onImageSelected($event)"
+                  [disabled]="uploadImageName() !== null"
+                />
+              </label>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Side Column: Price & Stock Controls -->
+      <aside class="space-y-6">
+        <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl space-y-5">
+          <app-form-field label="Price (₹)" forId="product-price" [error]="priceError()">
+            <input
+              id="product-price"
+              type="number"
+              min="1"
+              step="0.5"
+              formControlName="price"
+              placeholder="e.g. 1250"
+              class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+            />
+          </app-form-field>
+
+          <app-form-field label="Stock Inventory" forId="product-stock" [error]="stockError()">
+            <input
+              id="product-stock"
+              type="number"
+              min="0"
+              formControlName="stockQuantity"
+              class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white focus:border-[#A31C18] focus:outline-none"
+            />
+          </app-form-field>
+
+          <label class="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-white cursor-pointer pt-2">
+            <input
+              type="checkbox"
+              formControlName="isActive"
+              class="h-4 w-4 rounded border-[#303030] bg-[#171717] text-[#A31C18] focus:ring-0"
+            />
+            Active (Listed in store)
+          </label>
+
+          <div class="pt-2">
+            <app-button type="submit" [loading]="submitting()" [fullWidth]="true">
+              {{ mode() === 'create' ? 'Create Product' : 'Save Changes' }}
+            </app-button>
+          </div>
+
+          <a
+            routerLink="/admin/products"
+            class="block text-center font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3] hover:text-white"
+          >
+            Cancel
+          </a>
+        </div>
+      </aside>
+    </form>
+  }
+</section>

@@ -1,0 +1,149 @@
+<section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+  <div>
+    <!-- Back button -->
+    <button
+      type="button"
+      (click)="goBack()"
+      class="mb-6 inline-flex items-center gap-2 rounded-xl border border-[#303030] bg-[#202020] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#A3A3A3] transition-all hover:border-[#A31C18] hover:text-white"
+    >
+      &larr; Back
+    </button>
+    <span class="font-heading text-xs font-bold uppercase tracking-widest text-[#A31C18]">
+      Pitch Reservations
+    </span>
+    <h1 class="mt-1 font-heading text-4xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
+      My Turf Bookings
+    </h1>
+    <p class="mt-2 text-sm text-[#A3A3A3]">
+      Upcoming scheduled floodlit hours and completed booking records.
+    </p>
+  </div>
+
+  @if (actionMessage()) {
+    <p class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3.5 text-xs font-bold text-emerald-400" role="status">
+      {{ actionMessage() }}
+    </p>
+  }
+  @if (actionError()) {
+    <p class="rounded-2xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-5 py-3.5 text-xs font-medium text-[#A31C18]" role="alert">
+      {{ actionError() }}
+    </p>
+  }
+
+  @if (loading()) {
+    <app-loading label="Loading booked slots…" class="flex justify-center py-12" />
+  } @else if (loadError()) {
+    <app-card>
+      <p class="text-sm text-[#A31C18]">{{ loadError() }}</p>
+    </app-card>
+  } @else {
+    <!-- Upcoming Bookings Section -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between border-b border-[#303030] pb-3">
+        <h2 class="font-heading text-xl font-bold uppercase tracking-wide text-white">
+          Upcoming Matches <span class="text-xs font-normal text-[#A3A3A3]">({{ upcomingTotal() }})</span>
+        </h2>
+        <a routerLink="/turfs" class="font-heading text-xs font-bold uppercase tracking-wider text-[#A31C18] hover:underline">
+          Book Another Slot &rarr;
+        </a>
+      </div>
+
+      @if (upcoming().length === 0) {
+        <div class="rounded-3xl border border-dashed border-[#303030] bg-[#202020]/40 p-10 text-center">
+          <p class="text-xs text-[#A3A3A3]">
+            No upcoming turf matches scheduled.
+          </p>
+          <a routerLink="/turfs" class="mt-4 inline-block rounded-xl bg-[#A31C18] px-5 py-2.5 font-heading text-xs font-bold uppercase tracking-wider text-white">
+            Find Floodlit Turfs
+          </a>
+        </div>
+      } @else {
+        <div class="space-y-4">
+          @for (booking of upcoming(); track booking.id) {
+            <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl transition-all hover:border-[#303030]/80">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-3">
+                    <h3 class="font-heading text-xl font-bold uppercase text-white">{{ booking.turf.name }}</h3>
+                    <span class="rounded-full bg-emerald-500/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400 border border-emerald-500/30">
+                      {{ booking.status === 'confirmed' ? 'Confirmed' : booking.status }}
+                    </span>
+                  </div>
+                  <p class="mt-2 text-xs text-[#A3A3A3]">
+                    <span class="text-white font-bold">{{ booking.slot.slotDate }}</span> &middot;
+                    <span class="text-white font-bold">{{ booking.slot.startTime }} – {{ booking.slot.endTime }}</span> &middot;
+                    {{ booking.turf.location }}, {{ booking.turf.city }}
+                  </p>
+                  <p class="mt-1 text-[11px] text-[#A3A3A3]">
+                    Booking Ref:
+                    <span class="font-mono font-bold text-white">{{ booking.bookingReference }}</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <span class="text-[10px] uppercase text-[#A3A3A3] block">Pay at Venue</span>
+                    <span class="font-heading text-2xl font-black text-white">
+                      {{ booking.totalPrice | currency: 'INR' : '₹' : '1.0-0' }}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="cancel(booking)"
+                    [disabled]="busyBookingId() === booking.id"
+                    class="rounded-xl border border-[#A31C18] bg-[#A31C18]/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#A31C18] transition-colors hover:bg-[#A31C18] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {{ busyBookingId() === booking.id ? 'Cancelling…' : 'Cancel Slot' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Booking History Section -->
+    <section class="space-y-4 pt-6">
+      <h2 class="font-heading text-xl font-bold uppercase tracking-wide text-white border-b border-[#303030] pb-3">
+        Match History <span class="text-xs font-normal text-[#A3A3A3]">({{ historyTotal() }})</span>
+      </h2>
+
+      @if (history().length === 0) {
+        <div class="rounded-3xl border border-dashed border-[#303030] bg-[#202020]/40 p-8 text-center text-xs text-[#A3A3A3]">
+          No past or cancelled booking records.
+        </div>
+      } @else {
+        <div class="space-y-3">
+          @for (booking of history(); track booking.id) {
+            <div class="rounded-2xl border border-[#303030] bg-[#202020] p-5">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-3">
+                    <h3 class="font-heading text-base font-bold uppercase text-white">{{ booking.turf.name }}</h3>
+                    <span
+                      class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                      [class]="booking.status === 'cancelled'
+                        ? 'bg-[#A31C18]/15 text-[#A31C18] border border-[#A31C18]/30'
+                        : 'bg-[#171717] text-[#A3A3A3] border border-[#303030]'"
+                    >
+                      {{ booking.status === 'cancelled' ? 'Cancelled' : 'Completed' }}
+                    </span>
+                  </div>
+                  <p class="mt-1 text-xs text-[#A3A3A3]">
+                    {{ booking.slot.slotDate }} &middot; {{ booking.slot.startTime }} – {{ booking.slot.endTime }}
+                  </p>
+                  <p class="mt-0.5 text-[11px] text-[#A3A3A3]">
+                    Ref: <span class="font-mono text-white">{{ booking.bookingReference }}</span>
+                  </p>
+                </div>
+                <span class="font-heading text-base font-bold text-white">
+                  {{ booking.totalPrice | currency: 'INR' : '₹' : '1.0-0' }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

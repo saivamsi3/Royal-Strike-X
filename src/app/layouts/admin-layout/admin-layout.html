@@ -1,0 +1,54 @@
+<div class="flex min-h-dvh bg-[#171717] text-white">
+  @if (menuOpen()) {
+    <div
+      class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm md:hidden"
+      (click)="menuOpen.set(false)"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <app-sidebar [open]="menuOpen()" />
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex h-16 items-center justify-between border-b border-[#303030] bg-[#202020] px-4 sm:px-6">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#303030] bg-[#171717] text-white transition-colors hover:border-[#A31C18] md:hidden"
+          (click)="menuOpen.set(true)"
+          aria-label="Open admin menu"
+        >
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <span class="font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Control Center</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        @if (user(); as u) {
+          <div class="hidden items-center gap-2 sm:flex">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#A31C18] text-xs font-bold text-white">
+              {{ u.name.charAt(0).toUpperCase() }}
+            </span>
+            <span class="text-xs font-bold text-white">{{ u.name }}</span>
+            <span class="rounded bg-[#06110C] px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-400 border border-emerald-500/20">
+              {{ u.role }}
+            </span>
+          </div>
+        }
+        <button
+          type="button"
+          class="rounded-xl border border-[#303030] bg-[#171717] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#A3A3A3] transition-colors hover:border-[#A31C18] hover:text-[#A31C18]"
+          (click)="logout()"
+        >
+          Log out
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>

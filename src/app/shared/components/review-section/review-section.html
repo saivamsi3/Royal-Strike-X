@@ -1,0 +1,141 @@
+<section class="mt-12 border-t border-[#303030] pt-10">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="font-heading text-2xl font-bold uppercase tracking-wider text-white">Verified Reviews</h2>
+      <p class="mt-1 text-xs text-[#A3A3A3]">Feedback from verified players and shoppers</p>
+    </div>
+
+    @if (stats(); as s) {
+      <div class="flex items-center gap-3 rounded-xl border border-[#303030] bg-[#202020] px-4 py-2">
+        <app-star-rating [value]="s.averageRating" />
+        <span class="text-xs font-semibold text-[#A3A3A3]">
+          ({{ s.reviewCount }} {{ s.reviewCount === 1 ? 'review' : 'reviews' }})
+        </span>
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-loading label="Loading reviews…" class="mt-6" />
+  } @else if (loadError(); as message) {
+    <app-card class="mt-6">
+      <p class="text-sm text-[#A31C18]">{{ message }}</p>
+    </app-card>
+  } @else if (list(); as data) {
+    @if (data.items.length === 0) {
+      <div class="mt-6 rounded-2xl border border-dashed border-[#303030] bg-[#202020]/50 p-8 text-center">
+        <p class="text-sm text-[#A3A3A3]">
+          No reviews yet. Be the first to share your arena experience!
+        </p>
+      </div>
+    } @else {
+      <ul class="mt-6 space-y-4">
+        @for (review of data.items; track review.id) {
+          <li>
+            <div class="rounded-2xl border border-[#303030] bg-[#202020] p-5 shadow-md overflow-hidden break-words">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#303030] bg-[#06110C] font-heading text-sm font-bold text-[#A31C18]">
+                    {{ review.userName.charAt(0).toUpperCase() }}
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-white truncate max-w-[220px]">{{ review.userName }}</p>
+                    <p class="text-xs text-[#A3A3A3]">
+                      {{ review.createdAt | date: 'd MMM yyyy' }}
+                    </p>
+                  </div>
+                </div>
+                <app-star-rating [value]="review.rating" [showValue]="false" />
+              </div>
+              @if (review.comment) {
+                <p class="mt-3 text-sm leading-relaxed text-[#A3A3A3] break-words break-all [overflow-wrap:anywhere] whitespace-pre-wrap">{{ review.comment }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    <!-- Write / edit review -->
+    <div class="mt-8 space-y-4">
+      @if (submitMessage(); as message) {
+        <div class="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm font-semibold text-emerald-400" role="status">
+          <span>{{ message }}</span>
+          <button
+            type="button"
+            (click)="submitMessage.set(null)"
+            class="text-xs font-bold uppercase text-emerald-400/80 hover:text-emerald-300 ml-4 shrink-0 transition-colors"
+          >
+            ✕ Dismiss
+          </button>
+        </div>
+      }
+      @if (!formOpen()) {
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-[#303030] bg-[#202020] p-5 shadow-lg">
+          <div>
+            <h3 class="font-heading text-base font-bold uppercase tracking-wide text-white">
+              {{ myReview() ? 'Your Submitted Review' : 'Have Feedback or Experience to Share?' }}
+            </h3>
+            <p class="mt-1 text-xs text-[#A3A3A3]">
+              {{ myReview() ? 'You have reviewed this item. You can update your rating or comments at any time.' : 'Share your rating and feedback with fellow cricket enthusiasts.' }}
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="openForm()"
+            class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#A31C18] px-5 py-3 font-heading text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-[#A31C18]/30 transition-all hover:bg-[#b8231e] hover:shadow-lg hover:shadow-[#A31C18]/50"
+          >
+            ★ {{ myReview() ? 'Edit My Review' : 'Write a Review' }}
+          </button>
+        </div>
+        @if (eligibilityError(); as message) {
+          <p class="mt-2 text-xs font-medium text-[#A31C18]">{{ message }}</p>
+        }
+      } @else {
+        <app-card>
+          <h3 class="font-heading text-lg font-bold uppercase tracking-wide text-white">
+            {{ myReview() ? 'Update your review' : 'Write a review' }}
+          </h3>
+          <div class="mt-4 flex items-center gap-1.5" role="radiogroup" aria-label="Rating">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <button
+                type="button"
+                (click)="pickRating(star)"
+                class="text-2xl leading-none transition-transform hover:scale-125 focus:outline-none"
+                [class]="selectedRating() >= star ? 'text-amber-400' : 'text-[#303030]'"
+                [attr.aria-label]="star + ' star' + (star === 1 ? '' : 's')"
+                [attr.aria-checked]="selectedRating() === star"
+                role="radio"
+              >
+                {{ selectedRating() >= star ? '★' : '☆' }}
+              </button>
+            }
+          </div>
+          <label for="review-comment" class="mt-4 block text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">
+            Your review (optional)
+          </label>
+          <textarea
+            id="review-comment"
+            rows="3"
+            maxlength="1000"
+            [value]="comment()"
+            (input)="onCommentInput($event)"
+            placeholder="Share details of your turf experience or equipment quality..."
+            class="mt-1.5 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 py-2.5 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+          ></textarea>
+          @if (submitError(); as message) {
+            <p class="mt-3 rounded-xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-4 py-3 text-xs font-medium text-[#A31C18]" role="alert">
+              {{ message }}
+            </p>
+          }
+          <div class="mt-5 flex gap-3">
+            <app-button type="button" (click)="submit()" [loading]="submitting()" [disabled]="selectedRating() < 1">
+              Post review
+            </app-button>
+            <app-button type="button" variant="outline" (click)="closeForm()">Cancel</app-button>
+          </div>
+        </app-card>
+      }
+    </div>
+  }
+</section>

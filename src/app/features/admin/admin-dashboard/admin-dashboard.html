@@ -1,0 +1,246 @@
+<section class="space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#303030] pb-6">
+    <div>
+      <span class="font-heading text-xs font-bold uppercase tracking-widest text-[#A31C18]">
+        Operations Control
+      </span>
+      <h1 class="mt-1 font-heading text-3xl font-extrabold uppercase tracking-tight text-white sm:text-4xl">
+        Admin Dashboard
+      </h1>
+      <p class="mt-1 text-xs text-[#A3A3A3]">Real-time arena metrics, slot synchronization, and revenue analytics.</p>
+    </div>
+    <button
+      type="button"
+      (click)="load()"
+      [disabled]="loading()"
+      class="rounded-xl border border-[#303030] bg-[#202020] px-4 py-2 font-heading text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#A31C18] hover:text-[#A31C18] disabled:opacity-50"
+    >
+      Refresh Data
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-loading label="Synchronizing arena metrics…" class="flex justify-center py-12" />
+  } @else if (loadError(); as loadMessage) {
+    <app-card>
+      <p class="text-sm text-[#A31C18]">{{ loadMessage }}</p>
+    </app-card>
+  } @else if (data(); as dashboard) {
+    <!-- Count KPI Cards -->
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <a
+        routerLink="/admin/customers"
+        class="group rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#A31C18]"
+      >
+        <span class="text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Active Players</span>
+        <p class="mt-2 font-heading text-4xl font-black text-white group-hover:text-[#A31C18] transition-colors">
+          {{ dashboard.counts.customers }}
+        </p>
+        <span class="mt-1 block text-[11px] text-[#A3A3A3]">Registered customers</span>
+      </a>
+
+      <a
+        routerLink="/admin/turfs"
+        class="group rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#A31C18]"
+      >
+        <span class="text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Active Turfs</span>
+        <p class="mt-2 font-heading text-4xl font-black text-white group-hover:text-[#A31C18] transition-colors">
+          {{ dashboard.counts.turfs }}
+        </p>
+        <span class="mt-1 block text-[11px] text-[#A3A3A3]">Live bookable arenas</span>
+      </a>
+
+      <a
+        routerLink="/admin/products"
+        class="group rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#A31C18]"
+      >
+        <span class="text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Store SKUs</span>
+        <p class="mt-2 font-heading text-4xl font-black text-white group-hover:text-[#A31C18] transition-colors">
+          {{ dashboard.counts.products }}
+        </p>
+        <span class="mt-1 block text-[11px] text-[#A3A3A3]">Active store products</span>
+      </a>
+
+      <div class="rounded-3xl border border-[#A31C18]/40 bg-[#06110C] p-6 shadow-xl">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#A31C18]">Gear Revenue</span>
+        <p class="mt-2 font-heading text-3xl font-black text-white">
+          {{ dashboard.counts.revenue | currency: 'INR' : '₹' : '1.2-2' }}
+        </p>
+        <span class="mt-1 block text-[11px] text-[#A3A3A3]">Confirmed order sales</span>
+      </div>
+    </div>
+
+    <!-- Status Breakdowns -->
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl">
+        <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3] border-b border-[#303030] pb-3">
+          Turf Slot Status
+        </h2>
+        <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-2xl border border-[#303030] bg-[#171717] p-3">
+            <p class="font-heading text-2xl font-bold text-white">{{ dashboard.counts.bookings.confirmed }}</p>
+            <p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400">Confirmed</p>
+          </div>
+          <div class="rounded-2xl border border-[#303030] bg-[#171717] p-3">
+            <p class="font-heading text-2xl font-bold text-white">{{ dashboard.counts.bookings.completed }}</p>
+            <p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">Completed</p>
+          </div>
+          <div class="rounded-2xl border border-[#303030] bg-[#171717] p-3">
+            <p class="font-heading text-2xl font-bold text-[#A31C18]">{{ dashboard.counts.bookings.cancelled }}</p>
+            <p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#A31C18]">Cancelled</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl">
+        <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3] border-b border-[#303030] pb-3">
+          Equipment Order Status
+        </h2>
+        <div class="mt-4 grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-2xl border border-[#303030] bg-[#171717] p-2.5">
+            <p class="font-heading text-xl font-bold text-white">{{ dashboard.counts.orders.confirmed }}</p>
+            <p class="mt-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400">Confirmed</p>
+          </div>
+          <div class="rounded-2xl border border-[#303030] bg-[#171717] p-2.5">
+            <p class="font-heading text-xl font-bold text-white">{{ dashboard.counts.orders.shipped }}</p>
+            <p class="mt-1 text-[9px] font-bold uppercase tracking-wider text-amber-400">Shipped</p>
+          </div>
+          <div class="rounded-2xl border border-[#303030] bg-[#171717] p-2.5">
+            <p class="font-heading text-xl font-bold text-white">{{ dashboard.counts.orders.delivered }}</p>
+            <p class="mt-1 text-[9px] font-bold uppercase tracking-wider text-white">Delivered</p>
+          </div>
+          <div class="rounded-2xl border border-[#303030] bg-[#171717] p-2.5">
+            <p class="font-heading text-xl font-bold text-[#A31C18]">{{ dashboard.counts.orders.cancelled }}</p>
+            <p class="mt-1 text-[9px] font-bold uppercase tracking-wider text-[#A31C18]">Cancelled</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-2">
+      <!-- 7-Day Revenue Trend Chart -->
+      <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl">
+        <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3] border-b border-[#303030] pb-3">
+          Revenue Trend &middot; Last 7 Days
+        </h2>
+        <div class="mt-6 flex h-48 items-end gap-3 px-2">
+          @for (point of dashboard.revenueTrend; track point.date) {
+            <div class="flex flex-1 flex-col items-center gap-2">
+              <span class="text-[10px] font-bold text-white">
+                {{ point.revenue > 0 ? (point.revenue | currency: 'INR' : '₹' : '1.0-0') : '' }}
+              </span>
+              <div
+                class="w-full rounded-t-lg bg-gradient-to-t from-[#06110C] to-[#A31C18] transition-all hover:brightness-125"
+                [style.height]="barHeight(point.revenue)"
+                [attr.aria-label]="point.date + ': ' + point.revenue"
+              ></div>
+              <span class="text-[10px] font-bold uppercase text-[#A3A3A3]">{{ dayLabel(point.date) }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Top Turfs & Stock Alerts -->
+      <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl space-y-6">
+        <div>
+          <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3] border-b border-[#303030] pb-3">
+            Top Turfs (Bookings)
+          </h2>
+          @if (dashboard.topTurfs.length === 0) {
+            <p class="mt-3 text-xs text-[#A3A3A3]">No turf reservations recorded yet.</p>
+          } @else {
+            <ul class="mt-3 space-y-2.5 text-xs">
+              @for (turf of dashboard.topTurfs; track turf.id) {
+                <li class="flex justify-between items-center py-1">
+                  <span class="font-bold text-white">{{ turf.name }}</span>
+                  <span class="text-[#A3A3A3]">{{ turf.city }} &middot; <strong class="text-white">{{ turf.bookingCount }}</strong> slots</span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="border-t border-[#303030] pt-4">
+          <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#A31C18] border-b border-[#303030] pb-2">
+            Low Stock Alerts (&le; 5 units)
+          </h2>
+          @if (dashboard.lowStock.length === 0) {
+            <p class="mt-3 text-xs text-emerald-400">All equipment inventory healthy.</p>
+          } @else {
+            <ul class="mt-3 space-y-2 text-xs">
+              @for (product of dashboard.lowStock; track product.id) {
+                <li class="flex justify-between items-center py-1">
+                  <a [routerLink]="['/admin/products']" class="font-bold text-white hover:text-[#A31C18]">
+                    {{ product.name }}
+                  </a>
+                  <span class="rounded bg-[#A31C18]/20 px-2 py-0.5 text-[10px] font-bold text-[#A31C18]">
+                    {{ product.stockQuantity }} remaining
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity Tables -->
+    <div class="grid gap-8 lg:grid-cols-2">
+      <!-- Recent Bookings -->
+      <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl">
+        <div class="flex items-center justify-between border-b border-[#303030] pb-3">
+          <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Recent Slot Bookings</h2>
+          <a routerLink="/admin/bookings" class="font-heading text-xs font-bold uppercase tracking-wider text-[#A31C18] hover:underline">Manage</a>
+        </div>
+        @if (dashboard.recentBookings.length === 0) {
+          <p class="mt-4 text-xs text-[#A3A3A3]">No bookings logged.</p>
+        } @else {
+          <ul class="mt-4 divide-y divide-[#303030] text-xs">
+            @for (booking of dashboard.recentBookings; track booking.id) {
+              <li class="py-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono font-bold text-white">{{ booking.bookingReference }}</span>
+                  <span class="rounded-full bg-[#171717] border border-[#303030] px-2 py-0.5 text-[9px] font-bold uppercase text-white">
+                    {{ booking.status }}
+                  </span>
+                </div>
+                <p class="mt-1 text-[#A3A3A3]">
+                  {{ booking.turfName }} &middot; {{ booking.userName }} &middot;
+                  {{ booking.slotDate }} {{ booking.startTime }}–{{ booking.endTime }}
+                </p>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl">
+        <div class="flex items-center justify-between border-b border-[#303030] pb-3">
+          <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Recent Gear Orders</h2>
+          <a routerLink="/admin/orders" class="font-heading text-xs font-bold uppercase tracking-wider text-[#A31C18] hover:underline">Manage</a>
+        </div>
+        @if (dashboard.recentOrders.length === 0) {
+          <p class="mt-4 text-xs text-[#A3A3A3]">No orders logged.</p>
+        } @else {
+          <ul class="mt-4 divide-y divide-[#303030] text-xs">
+            @for (order of dashboard.recentOrders; track order.id) {
+              <li class="py-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono font-bold text-white">{{ order.orderReference }}</span>
+                  <span class="rounded-full bg-[#171717] border border-[#303030] px-2 py-0.5 text-[9px] font-bold uppercase text-white">
+                    {{ order.status }}
+                  </span>
+                </div>
+                <p class="mt-1 text-[#A3A3A3]">
+                  {{ order.userName }} &middot; {{ order.itemCount }} {{ order.itemCount === 1 ? 'item' : 'items' }} &middot;
+                  <span class="text-white font-bold">{{ order.totalAmount | currency: 'INR' : '₹' : '1.2-2' }}</span>
+                </p>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+</section>

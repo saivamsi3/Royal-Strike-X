@@ -1,0 +1,274 @@
+<section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+      <span class="font-heading text-xs font-bold uppercase tracking-widest text-[#A31C18]">
+        Order Finalization
+      </span>
+      <h1 class="mt-1 font-heading text-4xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
+        Checkout
+      </h1>
+      <p class="mt-2 text-sm text-[#A3A3A3]">
+        Provide delivery coordinates. Inventory and totals are locked on placement.
+      </p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading label="Preparing checkout…" class="mt-12 flex justify-center" />
+  } @else if (loadError(); as loadMessage) {
+    <app-card class="mt-8">
+      <p class="text-sm text-[#A31C18]">{{ loadMessage }}</p>
+    </app-card>
+  } @else if (cartView(); as cart) {
+    @if (cart.items.length === 0) {
+      <div class="mt-8 rounded-3xl border border-dashed border-[#303030] bg-[#202020]/40 p-12 text-center">
+        <h3 class="font-heading text-lg font-bold uppercase text-white">Cart Is Empty</h3>
+        <p class="mt-2 text-sm text-[#A3A3A3]">There are no items ready for checkout.</p>
+        <a
+          routerLink="/store/products"
+          class="mt-6 inline-block rounded-xl bg-[#A31C18] px-6 py-2.5 font-heading text-xs font-bold uppercase tracking-wider text-white"
+        >
+          Browse Equipment Store
+        </a>
+      </div>
+    } @else {
+      @if (cart.subtotal === null) {
+        <div class="mt-6 rounded-2xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-5 py-4 text-xs font-medium text-[#A31C18]" role="alert">
+          Some items in your cart are currently unavailable. Please
+          <a routerLink="/cart" class="font-bold underline hover:text-white">review your cart</a> before continuing.
+        </div>
+      }
+
+      @if (errorMessage(); as message) {
+        <div class="mt-6 rounded-2xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-5 py-4 text-xs font-medium text-[#A31C18]" role="alert">
+          {{ message }}
+        </div>
+      }
+
+      <div class="mt-8 grid gap-8 lg:grid-cols-3">
+        <!-- Delivery Details Form -->
+        <div class="lg:col-span-2">
+          <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 sm:p-8 shadow-2xl">
+            <h2 class="font-heading text-xl font-bold uppercase tracking-wide text-white border-b border-[#303030] pb-4">
+              Shipping &amp; Delivery Details
+            </h2>
+
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-5" novalidate>
+              <div class="grid gap-5 sm:grid-cols-2">
+                <app-form-field label="Recipient Name" forId="recipientName" [error]="fieldError('recipientName')">
+                  <input
+                    id="recipientName"
+                    type="text"
+                    formControlName="recipientName"
+                    autocomplete="name"
+                    placeholder="Player or Recipient Full Name"
+                    class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                  />
+                </app-form-field>
+
+                <app-form-field label="Phone Number" forId="phone" [error]="fieldError('phone')">
+                  <input
+                    id="phone"
+                    type="tel"
+                    formControlName="phone"
+                    autocomplete="tel"
+                    placeholder="10-digit mobile number"
+                    class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                  />
+                </app-form-field>
+              </div>
+
+              <app-form-field label="Address Line 1" forId="addressLine1" [error]="fieldError('addressLine1')">
+                <input
+                  id="addressLine1"
+                  type="text"
+                  formControlName="addressLine1"
+                  autocomplete="address-line1"
+                  placeholder="House number, building name, street"
+                  class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                />
+              </app-form-field>
+
+              <app-form-field label="Address Line 2 (Optional)" forId="addressLine2" [error]="fieldError('addressLine2')">
+                <input
+                  id="addressLine2"
+                  type="text"
+                  formControlName="addressLine2"
+                  autocomplete="address-line2"
+                  placeholder="Apartment, suite, landmark"
+                  class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                />
+              </app-form-field>
+
+              <div class="grid gap-5 sm:grid-cols-3">
+                <app-form-field label="City" forId="city" [error]="fieldError('city')">
+                  <input
+                    id="city"
+                    type="text"
+                    formControlName="city"
+                    autocomplete="address-level2"
+                    placeholder="City"
+                    class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                  />
+                </app-form-field>
+
+                <app-form-field label="State" forId="state" [error]="fieldError('state')">
+                  <input
+                    id="state"
+                    type="text"
+                    formControlName="state"
+                    autocomplete="address-level1"
+                    placeholder="State"
+                    class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                  />
+                </app-form-field>
+
+                <app-form-field label="PIN Code" forId="postalCode" [error]="fieldError('postalCode')">
+                  <input
+                    id="postalCode"
+                    type="text"
+                    formControlName="postalCode"
+                    autocomplete="postal-code"
+                    placeholder="6-digit PIN"
+                    class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                  />
+                </app-form-field>
+              </div>
+
+              <app-form-field label="Delivery Instructions (Optional)" forId="deliveryNotes">
+                <textarea
+                  id="deliveryNotes"
+                  formControlName="deliveryNotes"
+                  rows="2"
+                  placeholder="Gate code, landmarks, or special equipment handling"
+                  class="w-full rounded-xl border border-[#303030] bg-[#171717] px-4 py-2.5 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                ></textarea>
+              </app-form-field>
+
+              <div class="pt-4">
+                <button
+                  type="submit"
+                  [disabled]="submitting() || cart.subtotal === null"
+                  class="w-full rounded-2xl bg-[#A31C18] px-6 py-4 font-heading text-sm font-bold uppercase tracking-wider text-white shadow-xl shadow-[#A31C18]/30 transition-all hover:bg-[#b8231e] disabled:cursor-not-allowed disabled:bg-[#303030] disabled:text-[#A3A3A3] disabled:shadow-none"
+                >
+                  {{ submitting() ? 'Processing Order…' : 'Place Order & Proceed to Payment' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Summary & Coupon Column -->
+        <aside>
+          <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-2xl">
+            <span class="font-heading text-xs font-bold uppercase tracking-widest text-[#A31C18]">Order Summary</span>
+            <h2 class="mt-1 font-heading text-xl font-bold uppercase tracking-wide text-white">Review Items</h2>
+
+            <ul class="mt-5 space-y-3 text-xs border-y border-[#303030] py-4">
+              @for (item of cart.items; track item.id) {
+                <li class="flex justify-between gap-3">
+                  <span class="text-white truncate">
+                    {{ item.product.name }}
+                    <span class="text-[#A3A3A3]">× {{ item.quantity }}</span>
+                  </span>
+                  <span class="font-bold text-white shrink-0">
+                    {{ item.lineTotal | currency: 'INR' : '₹' : '1.2-2' }}
+                  </span>
+                </li>
+              }
+            </ul>
+
+            <!-- Coupon Input -->
+            <div class="mt-5">
+              @if (couponPreview(); as preview) {
+                <div class="rounded-2xl border border-emerald-500/30 bg-[#06110C] p-4 text-xs">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <span class="font-mono font-bold text-emerald-400">{{ preview.coupon.code }}</span>
+                      <p class="text-[11px] text-[#A3A3A3]">
+                        @if (preview.coupon.discountType === 'percent') {
+                          {{ preview.coupon.discountValue }}% discount applied
+                        } @else {
+                          ₹{{ preview.coupon.discountValue }} discount applied
+                        }
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      (click)="removeCoupon()"
+                      class="text-xs font-bold uppercase text-[#A31C18] hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div class="mt-2 flex justify-between border-t border-[#303030] pt-2">
+                    <span class="text-[#A3A3A3]">Savings</span>
+                    <span class="font-bold text-emerald-400">
+                      -{{ preview.discount | currency: 'INR' : '₹' : '1.2-2' }}
+                    </span>
+                  </div>
+                </div>
+              } @else {
+                <label for="coupon-code" class="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">
+                  Discount Voucher
+                </label>
+                <div class="mt-1.5 flex gap-2">
+                  <input
+                    id="coupon-code"
+                    type="text"
+                    [value]="couponInput()"
+                    (input)="onCouponInput($event)"
+                    placeholder="e.g. STRIKE10"
+                    class="h-10 w-full rounded-xl border border-[#303030] bg-[#171717] px-3 font-mono text-xs uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+                  />
+                  <app-button
+                    type="button"
+                    variant="outline"
+                    (click)="applyCoupon()"
+                    [loading]="couponBusy()"
+                  >
+                    Apply
+                  </app-button>
+                </div>
+                @if (couponError(); as message) {
+                  <p class="mt-2 text-xs font-medium text-[#A31C18]" role="alert">{{ message }}</p>
+                }
+              }
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="mt-5 space-y-2 border-t border-[#303030] pt-4 text-xs">
+              @if (couponPreview(); as preview) {
+                <div class="flex justify-between">
+                  <span class="text-[#A3A3A3]">Subtotal</span>
+                  <span class="font-bold text-white">{{ preview.subtotal | currency: 'INR' : '₹' : '1.2-2' }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#A3A3A3]">Discount</span>
+                  <span class="font-bold text-emerald-400">-{{ preview.discount | currency: 'INR' : '₹' : '1.2-2' }}</span>
+                </div>
+                <div class="flex justify-between border-t border-[#303030] pt-2">
+                  <span class="font-bold uppercase tracking-wider text-white">Final Total</span>
+                  <span class="font-heading text-2xl font-black text-white">
+                    {{ preview.total | currency: 'INR' : '₹' : '1.2-2' }}
+                  </span>
+                </div>
+              } @else {
+                <div class="flex justify-between items-baseline">
+                  <span class="font-bold uppercase tracking-wider text-white">Total Amount</span>
+                  <span class="font-heading text-2xl font-black text-white">
+                    {{ cart.subtotal | currency: 'INR' : '₹' : '1.2-2' }}
+                  </span>
+                </div>
+              }
+            </div>
+
+            <p class="mt-4 text-[11px] text-[#A3A3A3]">
+              Online payment gateway or UPI options appear on the confirmation page.
+            </p>
+          </div>
+        </aside>
+      </div>
+    }
+  }
+</section>

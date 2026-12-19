@@ -1,0 +1,142 @@
+<!-- Floating notification toast for cart actions -->
+@if (addedNotification()) {
+  <div class="fixed top-20 right-6 z-50 flex items-center gap-3 rounded-xl border border-[#A31C18] bg-[#202020] px-4 py-3 shadow-2xl shadow-[#A31C18]/40 animate-bounce">
+    <div class="flex h-7 w-7 items-center justify-center rounded-full bg-[#A31C18] text-white">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <span class="text-xs font-bold text-white">{{ addedNotification() }}</span>
+  </div>
+}
+
+<div class="relative min-h-[calc(100vh-4rem)] sm:min-h-screen -mt-16 w-full overflow-hidden bg-black flex flex-col justify-between">
+  <!-- Full Authentic Stadium Background Image with High Clarity -->
+  <div class="absolute inset-0 z-0 overflow-hidden">
+    <img
+      src="images/ui/hero-stadium-full.jpg?v=13"
+      alt="Chinnaswamy Cricket Stadium Arena"
+      class="h-full w-full object-cover object-left-top"
+      style="object-position: 0% 0%;"
+    />
+    <!-- Subtle bottom fade for promo cards, leaving the stadium and left floodlights crystal clear and bright -->
+    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent pointer-events-none"></div>
+  </div>
+
+  <!-- Center Area: Typography & Call-To-Action Buttons -->
+  <div class="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 sm:pt-32 pb-6 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center">
+    <div class="max-w-xl">
+      <!-- Main Headings -->
+      <h1 class="font-heading text-4xl sm:text-5xl lg:text-7xl font-black italic uppercase tracking-tight text-white leading-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
+        RULE THE GAME.
+      </h1>
+      <h2 class="mt-1 font-heading text-4xl sm:text-5xl lg:text-7xl font-black italic uppercase tracking-tight text-[#E11D16] leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+        OWN THE ARENA.
+      </h2>
+
+      <!-- Tagline -->
+      <p class="mt-3.5 font-heading text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#E5E5E5] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+        BOOK YOUR TURF. PLAY YOUR GAME.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <!-- Book Your Turf Button -->
+        <a
+          routerLink="/turfs"
+          class="inline-flex items-center gap-2 rounded-full bg-[#A31C18] px-6 py-2.5 font-heading text-xs sm:text-sm font-black italic uppercase tracking-wider text-white shadow-xl shadow-[#A31C18]/50 transition-all hover:bg-[#b8231e] hover:shadow-[#A31C18]/70 hover:scale-[1.02]"
+        >
+          <svg class="h-4 w-4 not-italic" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>BOOK YOUR TURF</span>
+          <span>&rarr;</span>
+        </a>
+
+        <!-- Explore Sports Store Button -->
+        <a
+          routerLink="/store"
+          class="inline-flex items-center gap-2 rounded-full border border-white/70 bg-black/60 px-6 py-2.5 font-heading text-xs sm:text-sm font-black italic uppercase tracking-wider text-white backdrop-blur-sm shadow-xl transition-all hover:border-[#A31C18] hover:bg-black/80 hover:scale-[1.02]"
+        >
+          <svg class="h-4 w-4 not-italic text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span>EXPLORE SPORTS STORE</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom: The Two Service Promo Banners (Exact Mockup Layout) -->
+  <div class="relative z-20 mx-auto w-full max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <!-- Promo 1: Cricket Turf Booking -->
+      <a
+        routerLink="/turfs"
+        class="group relative flex min-h-[95px] sm:min-h-[105px] items-center justify-between overflow-hidden rounded-2xl border border-[#2a2a2a] bg-black shadow-2xl transition-all duration-300 hover:border-[#A31C18]"
+      >
+        <!-- Background: Crisp HD Turf Photo on Left with Angled Fade into Black -->
+        <div class="absolute inset-0 z-0">
+          <img
+            src="images/ui/promo-turf-clean.jpg"
+            alt=""
+            class="h-full w-[48%] sm:w-[45%] object-cover object-left transition-transform duration-500 group-hover:scale-105"
+          />
+          <!-- Angled Gradient Fade to Solid Black -->
+          <div class="absolute inset-0 bg-gradient-to-r from-transparent via-black/90 to-black sm:via-black/85 sm:to-black"></div>
+          <!-- Subtle diagonal accent / red glow in right corner -->
+          <div class="absolute -right-6 -bottom-6 h-24 w-24 rounded-full bg-[#A31C18]/15 blur-xl pointer-events-none"></div>
+        </div>
+
+        <!-- Content on Right Side -->
+        <div class="relative z-10 ml-auto flex flex-col items-start text-left max-w-[58%] sm:max-w-[55%] pr-4 sm:pr-6 py-3">
+          <h3 class="font-heading text-sm sm:text-base md:text-lg font-black italic uppercase tracking-wider text-white leading-tight">
+            CRICKET TURF BOOKING
+          </h3>
+          <p class="mt-0.5 text-xs text-[#E5E5E5] leading-snug">
+            Play on premium grounds
+          </p>
+          <div class="mt-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#A31C18] px-4 py-1 text-xs font-bold text-white shadow-md shadow-[#A31C18]/40 transition-all group-hover:bg-[#b8231e] group-hover:scale-105">
+              Book Now &rarr;
+            </span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Promo 2: Sports Equipment Store -->
+      <a
+        routerLink="/store"
+        class="group relative flex min-h-[95px] sm:min-h-[105px] items-center justify-between overflow-hidden rounded-2xl border border-[#2a2a2a] bg-black shadow-2xl transition-all duration-300 hover:border-[#A31C18]"
+      >
+        <!-- Background: Crisp HD Equipment Photo on Left with Angled Fade into Dark Green/Black -->
+        <div class="absolute inset-0 z-0">
+          <img
+            src="images/ui/promo-store-clean.jpg?v=4"
+            alt=""
+            class="h-full w-[48%] sm:w-[45%] object-cover object-left transition-transform duration-500 group-hover:scale-105"
+          />
+          <!-- Angled Gradient Fade to Dark Green/Black -->
+          <div class="absolute inset-0 bg-gradient-to-r from-transparent via-[#06150b]/90 to-[#06150b] sm:via-[#06150b]/85 sm:to-[#06150b]"></div>
+          <!-- Subtle diagonal green accent in top right -->
+          <div class="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-emerald-950/30 blur-xl pointer-events-none"></div>
+        </div>
+
+        <!-- Content on Right Side -->
+        <div class="relative z-10 ml-auto flex flex-col items-start text-left max-w-[58%] sm:max-w-[55%] pr-4 sm:pr-6 py-3">
+          <h3 class="font-heading text-sm sm:text-base md:text-lg font-black italic uppercase tracking-wider text-white leading-tight">
+            SPORTS EQUIPMENT STORE
+          </h3>
+          <p class="mt-0.5 text-xs text-[#E5E5E5] leading-snug">
+            Gear up like a champion
+          </p>
+          <div class="mt-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#A31C18] px-4 py-1 text-xs font-bold text-white shadow-md shadow-[#A31C18]/40 transition-all group-hover:bg-[#b8231e] group-hover:scale-105">
+              Shop Now &rarr;
+            </span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>

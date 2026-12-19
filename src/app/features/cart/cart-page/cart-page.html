@@ -1,0 +1,194 @@
+<section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+  <!-- Back button -->
+  <button
+    type="button"
+    (click)="goBack()"
+    class="mb-6 inline-flex items-center gap-2 rounded-xl border border-[#303030] bg-[#202020] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#A3A3A3] transition-all hover:border-[#A31C18] hover:text-white"
+  >
+    &larr; Back
+  </button>
+
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+      <span class="font-heading text-xs font-bold uppercase tracking-widest text-[#A31C18]">
+        Shopping Basket
+      </span>
+      <h1 class="mt-1 font-heading text-4xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
+        Your Pro Cart
+      </h1>
+      <p class="mt-2 text-sm text-[#A3A3A3]">
+        Quantities and prices are calculated and validated in real time.
+      </p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading label="Loading cart contents…" class="mt-12 flex justify-center" />
+  } @else if (loadError()) {
+    <app-card class="mt-8">
+      <p class="text-sm text-[#A31C18]">{{ loadError() }}</p>
+    </app-card>
+  } @else if (cartView(); as data) {
+    @if (data.items.length === 0) {
+      <div class="mt-8 rounded-3xl border border-dashed border-[#303030] bg-[#202020]/40 p-12 text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#06110C] text-[#A31C18] border border-[#303030]">
+          <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <h3 class="mt-4 font-heading text-lg font-bold uppercase text-white">Your Cart Is Empty</h3>
+        <p class="mt-2 text-sm text-[#A3A3A3]">Explore our store catalog to gear up for your next cricket match.</p>
+        <a
+          routerLink="/store/products"
+          class="mt-6 inline-block rounded-xl bg-[#A31C18] px-6 py-3 font-heading text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#A31C18]/30 transition-all hover:bg-[#b8231e]"
+        >
+          Browse Equipment Store
+        </a>
+      </div>
+    } @else {
+      @if (actionError()) {
+        <p class="mt-6 rounded-2xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-5 py-3.5 text-xs font-medium text-[#A31C18]" role="alert">
+          {{ actionError() }}
+        </p>
+      }
+
+      <div class="mt-8 grid gap-8 lg:grid-cols-3">
+        <!-- Items Column -->
+        <div class="space-y-4 lg:col-span-2">
+          @for (item of data.items; track item.id) {
+            <div class="flex gap-5 rounded-2xl border border-[#303030] bg-[#202020] p-5 shadow-lg transition-all hover:border-[#303030]/80">
+              <div class="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[#303030] bg-[#171717] p-2 flex items-center justify-center">
+                @if (item.product.primaryImageUrl) {
+                  <img
+                    [src]="item.product.primaryImageUrl"
+                    [alt]="item.product.name"
+                    class="h-full w-full object-contain"
+                  />
+                } @else {
+                  <span class="font-heading text-xs font-bold uppercase text-[#A31C18]">
+                    RSX
+                  </span>
+                }
+              </div>
+
+              <div class="flex flex-1 flex-col">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <a
+                      [routerLink]="['/store/products', item.product.slug]"
+                      class="font-heading text-base font-bold uppercase tracking-wide text-white transition-colors hover:text-[#A31C18]"
+                    >
+                      {{ item.product.name }}
+                    </a>
+                    <p class="mt-0.5 text-xs text-[#A3A3A3]">
+                      {{ item.product.price | currency: 'INR' : '₹' : '1.2-2' }} each
+                    </p>
+                  </div>
+                  <p class="font-heading text-lg font-bold text-white">
+                    {{ item.lineTotal | currency: 'INR' : '₹' : '1.2-2' }}
+                  </p>
+                </div>
+
+                @if (!item.product.isActive || item.product.stockQuantity < item.quantity) {
+                  <p class="mt-2 text-xs font-semibold text-[#A31C18]">
+                    @if (!item.product.isActive) {
+                      Item no longer available — remove to proceed.
+                    } @else {
+                      Only {{ item.product.stockQuantity }} units available — please reduce quantity.
+                    }
+                  </p>
+                }
+
+                <div class="mt-auto flex items-center justify-between border-t border-[#303030] pt-3">
+                  <!-- Stepper -->
+                  <div class="flex items-center rounded-xl border border-[#303030] bg-[#171717]">
+                    <button
+                      type="button"
+                      (click)="changeQuantity(item.id, -1)"
+                      [disabled]="busyItemId() === item.id || item.quantity <= 1"
+                      class="h-8 w-8 text-sm font-bold text-white transition-colors hover:text-[#A31C18] disabled:cursor-not-allowed disabled:opacity-40"
+                      [attr.aria-label]="'Decrease quantity of ' + item.product.name"
+                    >
+                      &minus;
+                    </button>
+                    <span class="w-8 text-center text-xs font-bold text-white" aria-live="polite">
+                      {{ item.quantity }}
+                    </span>
+                    <button
+                      type="button"
+                      (click)="changeQuantity(item.id, 1)"
+                      [disabled]="busyItemId() === item.id || item.quantity >= 10 || item.quantity >= item.product.stockQuantity"
+                      class="h-8 w-8 text-sm font-bold text-white transition-colors hover:text-[#A31C18] disabled:cursor-not-allowed disabled:opacity-40"
+                      [attr.aria-label]="'Increase quantity of ' + item.product.name"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="remove(item.id)"
+                    [disabled]="busyItemId() === item.id"
+                    class="text-xs font-bold uppercase tracking-wider text-[#A31C18] transition-colors hover:underline disabled:opacity-50"
+                  >
+                    {{ busyItemId() === item.id ? 'Removing…' : 'Remove' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Order Summary Column -->
+        <aside>
+          <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-2xl">
+            <span class="font-heading text-xs font-bold uppercase tracking-widest text-[#A31C18]">Summary</span>
+            <h2 class="mt-1 font-heading text-xl font-bold uppercase tracking-wide text-white">Order Summary</h2>
+
+            <dl class="mt-5 space-y-3 text-xs border-y border-[#303030] py-4">
+              <div class="flex justify-between">
+                <dt class="uppercase tracking-wider text-[#A3A3A3]">Total Items</dt>
+                <dd class="font-bold text-white">{{ data.itemCount }} units</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="uppercase tracking-wider text-[#A3A3A3]">Delivery</dt>
+                <dd class="font-bold text-emerald-400">FREE</dd>
+              </div>
+              <div class="flex justify-between border-t border-[#303030] pt-3">
+                <dt class="uppercase tracking-wider text-[#A3A3A3]">Subtotal</dt>
+                <dd class="font-heading text-2xl font-black text-white">
+                  @if (data.subtotal !== null) {
+                    {{ data.subtotal | currency: 'INR' : '₹' : '1.2-2' }}
+                  } @else {
+                    <span class="text-xs text-[#A31C18]">Resolve flagged items</span>
+                  }
+                </dd>
+              </div>
+            </dl>
+
+            <p class="mt-3 text-[11px] text-[#A3A3A3]">
+              Taxes calculated at checkout. Real-time stock reservation applied upon order placement.
+            </p>
+
+            @if (purchasable()) {
+              <a
+                routerLink="/checkout"
+                class="mt-6 block w-full rounded-xl bg-[#A31C18] px-6 py-3.5 text-center font-heading text-xs font-bold uppercase tracking-wider text-white shadow-xl shadow-[#A31C18]/30 transition-all hover:bg-[#b8231e]"
+              >
+                Proceed to Checkout &rarr;
+              </a>
+            } @else {
+              <button
+                type="button"
+                disabled
+                class="mt-6 w-full cursor-not-allowed rounded-xl bg-[#303030] px-6 py-3.5 text-center font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3]"
+              >
+                Checkout Unavailable
+              </button>
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  }
+</section>

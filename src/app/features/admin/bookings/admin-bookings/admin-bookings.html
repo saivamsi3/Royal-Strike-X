@@ -1,0 +1,103 @@
+<section class="space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#303030] pb-6">
+    <div>
+      <span class="font-heading text-xs font-bold uppercase tracking-widest text-[#A31C18]">
+        Slot Ledger
+      </span>
+      <h1 class="mt-1 font-heading text-3xl font-extrabold uppercase tracking-tight text-white sm:text-4xl">
+        Manage Bookings
+      </h1>
+      <p class="mt-1 text-xs text-[#A3A3A3]">
+        {{ total() }} total {{ total() === 1 ? 'reservation' : 'reservations' }} &middot; Instant slot release upon cancellation.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap gap-2">
+        @for (filter of filters; track filter) {
+          <button
+            type="button"
+            (click)="setStatus(filter)"
+            class="rounded-xl border px-3.5 py-1.5 font-heading text-xs font-bold uppercase tracking-wider transition-all"
+            [class]="
+              statusFilter() === filter
+                ? 'border-[#A31C18] bg-[#A31C18] text-white shadow-md shadow-[#A31C18]/30'
+                : 'border-[#303030] bg-[#202020] text-[#A3A3A3] hover:border-[#A31C18] hover:text-white'
+            "
+            [attr.aria-pressed]="statusFilter() === filter"
+          >
+            {{ filter === 'all' ? 'All' : filter }}
+          </button>
+        }
+      </div>
+      <select
+        (change)="onTurfChange($any($event.target).value)"
+        [value]="turfFilter()"
+        class="h-10 rounded-xl border border-[#303030] bg-[#202020] px-4 font-heading text-xs font-bold uppercase tracking-wider text-white focus:border-[#A31C18] focus:outline-none"
+        aria-label="Filter by turf"
+      >
+        <option value="all">All Turfs</option>
+        @for (turf of turfs(); track turf.id) {
+          <option [value]="turf.id">{{ turf.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (actionError(); as message) {
+    <div class="rounded-2xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-5 py-3.5 text-xs font-medium text-[#A31C18]" role="alert">
+      {{ message }}
+    </div>
+  }
+
+  @if (loading()) {
+    <app-loading label="Loading arena bookings…" class="flex justify-center py-12" />
+  } @else if (loadError(); as loadMessage) {
+    <app-card>
+      <p class="text-sm text-[#A31C18]">{{ loadMessage }}</p>
+    </app-card>
+  } @else if (bookings().length === 0) {
+    <div class="rounded-3xl border border-dashed border-[#303030] bg-[#202020]/40 p-12 text-center text-xs text-[#A3A3A3]">
+      No bookings match the selected criteria.
+    </div>
+  } @else {
+    <div class="space-y-4">
+      @for (booking of bookings(); track booking.id) {
+        <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-xl transition-all hover:border-[#303030]/80">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-base font-bold text-white">{{ booking.bookingReference }}</span>
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider" [class]="statusClass(booking.status)">
+                  {{ booking.status }}
+                </span>
+              </div>
+              <p class="mt-2 text-sm font-bold text-white">
+                {{ booking.turf.name }} &middot; <span class="text-[#A3A3A3] font-normal">{{ booking.turf.city }}</span>
+              </p>
+              <p class="mt-1 text-xs text-white">
+                {{ booking.slot.slotDate }} &middot; {{ booking.slot.startTime }}–{{ booking.slot.endTime }}
+              </p>
+              <p class="mt-1 text-[11px] text-[#A3A3A3]">Customer: {{ booking.userName ?? ('User #' + booking.userId) }}</p>
+            </div>
+            <div class="flex flex-col items-end gap-3">
+              <span class="font-heading text-2xl font-black text-white">
+                {{ booking.totalPrice | currency: 'INR' : '₹' : '1.2-2' }}
+              </span>
+              @if (booking.status === 'confirmed') {
+                <button
+                  type="button"
+                  (click)="cancel(booking)"
+                  [disabled]="busyBookingId() === booking.id"
+                  class="rounded-xl border border-[#A31C18] bg-[#A31C18]/15 px-4 py-1.5 font-heading text-xs font-bold uppercase tracking-wider text-[#A31C18] transition-colors hover:bg-[#A31C18] hover:text-white disabled:opacity-50"
+                >
+                  {{ busyBookingId() === booking.id ? 'Cancelling…' : 'Cancel Booking' }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

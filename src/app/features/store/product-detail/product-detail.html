@@ -1,0 +1,234 @@
+<section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+  @if (loading()) {
+    <app-loading label="Loading genuine gear specifications…" class="mt-12 flex justify-center" />
+  } @else if (loadError()) {
+    <app-card class="text-center">
+      <p class="text-sm text-[#A31C18]">{{ loadError() }}</p>
+      <a routerLink="/store/products" class="mt-4 inline-block font-heading text-xs font-bold uppercase tracking-wider text-white hover:underline">
+        &larr; Back to equipment store
+      </a>
+    </app-card>
+  } @else if (product(); as data) {
+    <!-- Back button -->
+    <button
+      type="button"
+      (click)="goBack()"
+      class="mb-6 inline-flex items-center gap-2 rounded-xl border border-[#303030] bg-[#202020] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#A3A3A3] transition-all hover:border-[#A31C18] hover:text-white"
+    >
+      &larr; Back to Store
+    </button>
+
+    <!-- Breadcrumb -->
+    <nav class="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]" aria-label="Breadcrumb">
+      <a routerLink="/" class="hover:text-white transition-colors">Home</a>
+      <span class="mx-2 text-[#303030]">/</span>
+      <a routerLink="/store" class="hover:text-white transition-colors">Store</a>
+      <span class="mx-2 text-[#303030]">/</span>
+      <a
+        [routerLink]="['/store/category', data.categorySlug]"
+        class="hover:text-white transition-colors"
+      >
+        {{ data.categoryName }}
+      </a>
+      @if (data.brand) {
+        <span class="mx-2 text-[#303030]">/</span>
+        <a
+          [routerLink]="['/store/category', data.categorySlug, data.brand.toLowerCase().replace(' ', '-')]"
+          class="hover:text-white transition-colors"
+        >
+          {{ data.brand }}
+        </a>
+      }
+      <span class="mx-2 text-[#303030]">/</span>
+      <span class="text-white">{{ data.name }}</span>
+    </nav>
+
+    <div class="mt-8 grid gap-10 lg:grid-cols-2">
+      <!-- Gallery Column -->
+      <div>
+        @if (heroImage(); as hero) {
+          <div class="relative overflow-hidden rounded-3xl border border-[#303030] bg-[#171717] p-8 shadow-2xl flex items-center justify-center min-h-[420px]">
+            <img
+              [src]="hero"
+              [alt]="data.name"
+              class="max-h-[400px] w-full object-contain transition-transform duration-500 hover:scale-105"
+              (error)="onImageError(hero)"
+            />
+            @if (data.originalPrice && data.originalPrice > data.price) {
+              <div class="absolute left-4 top-4">
+                <span class="rounded-lg bg-[#A31C18] px-3 py-1 font-heading text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-[#A31C18]/40">
+                  Save {{ data.originalPrice - data.price | currency: 'INR' : '₹' : '1.0-0' }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+
+        @if (data.images.length > 1) {
+          <div class="mt-4 grid grid-cols-5 gap-3">
+            @for (image of data.images; track image.id) {
+              <button
+                type="button"
+                (click)="selectImage(image.url)"
+                class="overflow-hidden rounded-2xl border-2 p-2 bg-[#202020] transition-all duration-200"
+                [class]="
+                  heroImage() === image.url ? 'border-[#A31C18] scale-105 shadow-md shadow-[#A31C18]/20' : 'border-[#303030] hover:border-[#A31C18]/60'
+                "
+                [attr.aria-label]="'Show image ' + (image.altText ?? image.id)"
+              >
+                <img
+                  [src]="image.url"
+                  [alt]="image.altText ?? data.name"
+                  class="h-16 w-full object-contain"
+                  (error)="onImageError(image.url)"
+                />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Product Information & Purchasing -->
+      <div class="flex flex-col">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-md border border-[#303030] bg-[#202020] px-2.5 py-1 font-heading text-xs font-bold uppercase tracking-wider text-[#A31C18]">
+            {{ data.categoryName }}
+          </span>
+          @if (data.subCategory) {
+            <span class="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-400">
+              Type: {{ data.subCategory }}
+            </span>
+          }
+          @if (data.brand) {
+            <span class="rounded-md border border-[#303030] bg-[#171717] px-2.5 py-1 font-heading text-xs font-extrabold uppercase tracking-wider text-white">
+              {{ data.brand }}
+            </span>
+          }
+          @if (data.model) {
+            <span class="rounded-md border border-[#303030] bg-[#202020] px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
+              Model: {{ data.model }}
+            </span>
+          }
+          @if (data.willowType) {
+            <span class="rounded-md border border-[#303030] bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-400">
+              {{ data.willowType }}
+            </span>
+          }
+        </div>
+
+        <h1 class="mt-4 font-heading text-3xl font-extrabold uppercase tracking-tight text-white sm:text-4xl">
+          {{ data.name }}
+        </h1>
+
+        <div class="mt-3 flex items-center gap-3 border-b border-[#303030] pb-6">
+          <app-star-rating [value]="data.averageRating" />
+          <span class="text-xs font-bold text-[#A3A3A3]">
+            {{ data.averageRating ?? 4.8 }} ({{ data.reviewCount }} verified player reviews)
+          </span>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-baseline gap-3">
+          <span class="font-heading text-4xl font-black text-white">
+            {{ data.price | currency: 'INR' : '₹' : '1.0-0' }}
+          </span>
+          @if (data.originalPrice && data.originalPrice > data.price) {
+            <span class="font-heading text-xl font-bold text-[#A3A3A3] line-through">
+              {{ data.originalPrice | currency: 'INR' : '₹' : '1.0-0' }}
+            </span>
+            <span class="rounded-md bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-400">
+              Verified Discount
+            </span>
+          }
+          <span class="text-xs text-[#A3A3A3]">Inclusive of all taxes &middot; Genuine Equipment</span>
+        </div>
+
+        <!-- Stock Status Badge -->
+        <div class="mt-4">
+          @if (inStock()) {
+            <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-[#06110C] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              In Stock &middot; {{ data.stockQuantity }} units ready to ship
+            </span>
+          } @else {
+            <span class="inline-flex items-center gap-2 rounded-full border border-[#A31C18]/40 bg-[#A31C18]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#A31C18]">
+              <span class="h-2 w-2 rounded-full bg-[#A31C18]"></span>
+              Sold Out &middot; Restocking Soon
+            </span>
+          }
+        </div>
+
+        <!-- Description -->
+        @if (data.description) {
+          <div class="mt-6 border-t border-[#303030] pt-6">
+            <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">
+              Product Overview
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-[#A3A3A3]">
+              {{ data.description }}
+            </p>
+          </div>
+        }
+
+        <!-- Technical Specifications Table -->
+        @if (data.specs) {
+          <div class="mt-6 border-t border-[#303030] pt-6">
+            <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-white">
+              Authentic Technical Specifications
+            </h2>
+            <div class="mt-3 overflow-hidden rounded-2xl border border-[#303030] bg-[#171717]">
+              <dl class="divide-y divide-[#303030]">
+                @for (entry of objectEntries(data.specs); track entry[0]) {
+                  <div class="grid grid-cols-3 px-4 py-2.5 text-xs sm:px-5">
+                    <dt class="font-bold uppercase tracking-wider text-[#A3A3A3]">{{ entry[0] }}</dt>
+                    <dd class="col-span-2 font-medium text-white">{{ entry[1] }}</dd>
+                  </div>
+                }
+              </dl>
+            </div>
+          </div>
+        }
+
+        <!-- Purchasing Options Panel: Cart & Buy Now -->
+        <div class="mt-8 pt-4">
+          <div class="rounded-3xl border border-[#303030] bg-[#202020] p-6 shadow-2xl">
+            @if (actionMessage(); as message) {
+              <div class="mb-4 flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-bold text-emerald-400" role="status">
+                <span>{{ message }}</span>
+                <a routerLink="/cart" class="underline hover:text-white">View Shopping Cart &rarr;</a>
+              </div>
+            }
+            @if (actionError(); as message) {
+              <div class="mb-4 rounded-xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-4 py-3 text-xs font-medium text-[#A31C18]" role="alert">
+                {{ message }}
+              </div>
+            }
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button
+                type="button"
+                (click)="addToCart()"
+                [disabled]="!inStock() || adding() || buying()"
+                class="w-full rounded-2xl border border-[#303030] bg-[#171717] px-6 py-4 font-heading text-sm font-bold uppercase tracking-wider text-white transition-all hover:border-[#A31C18] hover:bg-[#252525] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {{ adding() ? 'Adding to Cart…' : isAdded() ? 'Added to Cart ✓' : '🛒 Add to Cart' }}
+              </button>
+              <button
+                type="button"
+                (click)="buyNow()"
+                [disabled]="!inStock() || buying() || adding()"
+                class="w-full rounded-2xl bg-[#A31C18] px-6 py-4 font-heading text-sm font-bold uppercase tracking-wider text-white shadow-xl shadow-[#A31C18]/30 transition-all hover:bg-[#b8231e] hover:shadow-2xl hover:shadow-[#A31C18]/50 disabled:cursor-not-allowed disabled:bg-[#303030] disabled:text-[#A3A3A3] disabled:shadow-none"
+              >
+                {{ buying() ? 'Proceeding…' : inStock() ? '⚡ Buy Now' : 'Sold Out' }}
+              </button>
+            </div>
+            <p class="mt-3 text-center text-[11px] text-[#A3A3A3]">
+              100% genuine equipment guarantee. Official manufacturer warranty included.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <app-review-section class="block mt-12" [productId]="data.id" />
+  }
+</section>

@@ -1,0 +1,137 @@
+<section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+  <!-- Back button -->
+  <a
+    routerLink="/account"
+    class="mb-6 inline-flex items-center gap-2 rounded-xl border border-[#303030] bg-[#202020] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#A3A3A3] transition-all hover:border-[#A31C18] hover:text-white"
+  >
+    &larr; Back to Dashboard
+  </a>
+
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+      <span class="font-heading text-xs font-bold uppercase tracking-widest text-[#A31C18]">
+        Player Security
+      </span>
+      <h1 class="mt-1 font-heading text-4xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
+        Profile Settings
+      </h1>
+      <p class="mt-2 text-sm text-[#A3A3A3]">
+        Update personal details, contact coordinates, and arena credentials.
+      </p>
+    </div>
+  </div>
+
+  <!-- Profile Details Card -->
+  <app-card class="mt-8 block">
+    <h2 class="font-heading text-xl font-bold uppercase tracking-wide text-white border-b border-[#303030] pb-4">
+      Account Information
+    </h2>
+    <p class="mt-3 text-xs text-[#A3A3A3]">
+      Registered login: <span class="font-bold text-white">{{ user()?.email }}</span> (immutable identifier).
+    </p>
+
+    @if (profileMessage(); as message) {
+      <div class="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-bold text-emerald-400" role="status">
+        {{ message }}
+      </div>
+    }
+    @if (profileError(); as message) {
+      <div class="mt-4 rounded-xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-4 py-3 text-xs font-medium text-[#A31C18]" role="alert">
+        {{ message }}
+      </div>
+    }
+
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="mt-6 space-y-4" novalidate>
+      <app-form-field label="Full Name" forId="profileName" [error]="profileErrorFor('name')">
+        <input
+          id="profileName"
+          type="text"
+          formControlName="name"
+          autocomplete="name"
+          class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+        />
+      </app-form-field>
+
+      <app-form-field label="Phone Number" forId="profilePhone" [error]="profileErrorFor('phone')">
+        <input
+          id="profilePhone"
+          type="tel"
+          formControlName="phone"
+          autocomplete="tel"
+          placeholder="e.g. 9876543210"
+          class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+        />
+      </app-form-field>
+
+      <div class="pt-2">
+        <app-button type="submit" [loading]="savingProfile()">
+          Save Changes
+        </app-button>
+      </div>
+    </form>
+  </app-card>
+
+  <!-- Password Change Card -->
+  <app-card class="mt-8 block">
+    <h2 class="font-heading text-xl font-bold uppercase tracking-wide text-white border-b border-[#303030] pb-4">
+      Security &amp; Password
+    </h2>
+    <p class="mt-3 text-xs text-[#A3A3A3]">
+      Current credentials are cryptographically validated on the server.
+    </p>
+
+    @if (passwordMessage(); as message) {
+      <div class="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-bold text-emerald-400" role="status">
+        {{ message }}
+      </div>
+    }
+    @if (passwordError(); as message) {
+      <div class="mt-4 rounded-xl border border-[#A31C18]/40 bg-[#A31C18]/10 px-4 py-3 text-xs font-medium text-[#A31C18]" role="alert">
+        {{ message }}
+      </div>
+    }
+
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="mt-6 space-y-4" novalidate>
+      <app-form-field label="Current Password" forId="currentPassword" [error]="passwordErrorFor('currentPassword')">
+        <input
+          id="currentPassword"
+          type="password"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+          class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+        />
+      </app-form-field>
+
+      <app-form-field label="New Password" forId="newPassword" [error]="passwordErrorFor('newPassword')">
+        <input
+          id="newPassword"
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          placeholder="At least 8 characters, with letters & numbers"
+          class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Confirm New Password"
+        forId="confirmPassword"
+        [error]="confirmPasswordError() ?? passwordErrorFor('confirmPassword')"
+      >
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          class="h-11 w-full rounded-xl border border-[#303030] bg-[#171717] px-4 text-sm text-white placeholder:text-[#A3A3A3]/50 focus:border-[#A31C18] focus:outline-none"
+        />
+      </app-form-field>
+
+      <div class="pt-2">
+        <app-button type="submit" [loading]="changingPassword()">
+          Update Password
+        </app-button>
+      </div>
+    </form>
+  </app-card>
+</section>
