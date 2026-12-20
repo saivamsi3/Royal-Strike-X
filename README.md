@@ -118,7 +118,8 @@ flowchart TD
 
 ```text
 ROYAL-STRIKE-X/
-├── src/                                  # Angular 22 Frontend Application
+├── frontend/                             # Angular 22 Frontend Application
+│   ├── src/                              # Angular source (app, pages, services, models)
 │   ├── app/
 │   │   ├── core/                         # Singletons: ApiService, AuthService, CartService, Guards
 │   │   ├── data/                         # Verified datasets: 20 Turfs, 43 Products, 12 Categories, 10 Brands
@@ -214,9 +215,12 @@ npm run dev
 
 ### 4. Frontend Setup
 
-Open a new terminal window at the repository root:
+Open a new terminal window and go to the frontend folder:
 
 ```powershell
+# From the repository root
+cd frontend
+
 # Install frontend dependencies
 npm install
 
